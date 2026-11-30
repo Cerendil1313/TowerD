@@ -113,6 +113,9 @@ p{margin:0}
 .ph-orage{background:#24304a;color:#9cc3ff;border-color:#3f5578}
 .ph-hiver{background:#2c3a4e;color:#e6f2ff;border-color:#5c7598}
 .ctrls{display:flex;gap:6px}
+.tcorner{display:flex;gap:6px;margin-left:auto;flex:none}
+.home-corner{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:3}
+.logo .ver{font-family:var(--font-ui,inherit);font-size:14px;font-weight:600;letter-spacing:.04em;opacity:.4;margin-left:10px;vertical-align:top;-webkit-text-fill-color:currentColor;color:var(--text)}
 .speed{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
 .speed button{border:0;background:var(--panel2);min-width:38px;height:38px;font-family:var(--font-display);font-weight:700;font-size:13px}
 .speed button.on{background:var(--gold);color:var(--gold-ink)}
@@ -302,11 +305,12 @@ p{margin:0}
 
   <section class="screen home" id="home">
     <canvas class="home-bg" id="homeBg" aria-hidden="true"></canvas>
+    <div class="tcorner home-corner"><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     <div class="home-veil"></div>
     <div class="home-card">
       <div>
-        <div class="logo" aria-label="TowerD">Tower<b>D</b><svg class="tongue" viewBox="0 0 38 22" aria-hidden="true"><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#14122b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#f05252" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <p class="tag">Un tower defense de l’univers SNAQUE où ton serpent est le rempart : son corps trace le labyrinthe, ses anneaux portent les organes. <em>Chaque pomme a son pépin.</em></p>
+        <div class="logo" aria-label="TowerD">Tower<b>D</b><svg class="tongue" viewBox="0 0 38 22" aria-hidden="true"><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#14122b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#f05252" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="ver">bêta</small></div>
+        <p class="tag">Un tower defense de l’univers Snaque où ton serpent est le rempart : son corps trace le labyrinthe, ses anneaux portent les organes. <em>Chaque pomme a son pépin.</em></p>
       </div>
       <div class="profile" id="profile"></div>
       <button class="btn resume" id="btnResume" hidden></button>
@@ -325,6 +329,7 @@ p{margin:0}
       <button class="iconbtn" data-nav="home" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Le Grand Verger</h2>
       <span class="chip" id="campScales"></span>
+      <div class="tcorner"><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     </header>
     <div class="wrap">
       <p class="muted">Huit vergers, de plus en plus retors. Une étoile pour gagner, deux en gardant 12 pépins, trois en gardant 18 pépins sans reprendre de manche. Chaque étoile et chaque défi rapportent des écailles d’or, à dépenser en Mutations.</p>
@@ -336,6 +341,7 @@ p{margin:0}
     <header class="top">
       <button class="iconbtn" data-nav="home" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Boucles sans fin</h2>
+      <div class="tcorner"><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     </header>
     <div class="wrap">
       <p class="muted">Tous les organes, tous les ennemis, des journées qui s’enchaînent sans fin : Matin 2, Matin 3… LINGO revient toutes les 12 manches. Un verger se débloque ici quand tu l’as gagné en campagne. Chaque palier de 12 manches atteint pour la première fois rapporte 2 écailles d’or.</p>
@@ -351,7 +357,7 @@ p{margin:0}
       <div class="res" id="hudRes"></div>
       <div class="ctrls">
         <div class="speed" id="speed" role="group" aria-label="Vitesse"><button data-sp="1">×1</button><button data-sp="2">×2</button><button data-sp="4">×4</button></div>
-        <button class="iconbtn" id="btnPause" aria-label="Pause"></button>
+        <button class="iconbtn" id="btnPause" aria-label="Pause"></button><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
     </header>
     <div class="play">
@@ -375,6 +381,7 @@ p{margin:0}
       <button class="iconbtn" data-nav="home" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Mutations</h2>
       <span class="chip" id="mutScales"></span>
+      <div class="tcorner"><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     </header>
     <div class="wrap">
       <div class="mut-head">
@@ -389,6 +396,7 @@ p{margin:0}
     <header class="top">
       <button class="iconbtn" data-nav="home" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Bestiaire et règles</h2>
+      <div class="tcorner"><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     </header>
     <div class="wrap">
       <div class="tabs" id="codexTabs" role="tablist">
@@ -406,6 +414,7 @@ p{margin:0}
     <header class="top">
       <button class="iconbtn" data-nav="home" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Réglages</h2>
+      <div class="tcorner"><button class="iconbtn snd-btn" type="button" aria-pressed="true" aria-label="Couper le son"><svg class="snd-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg><svg class="snd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     </header>
     <div class="wrap"><div class="settings" id="settingsBody"></div></div>
   </section>
@@ -3880,6 +3889,16 @@ var REND = (function () {
   const skinOf = () => S.SKINS.find(k => k.id === P.skin && fame() >= k.at) || S.SKINS[0];
 
   /* ---------- sons ---------- */
+  function syncSnd() {
+    const on = !!(P && P.settings && P.settings.sound);
+    document.documentElement.classList.toggle('snd-off', !on);
+    document.querySelectorAll('.snd-btn').forEach(b => { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Couper le son' : 'Remettre le son'); b.title = on ? 'Son activé' : 'Son coupé'; });
+  }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('.snd-btn'); if (!b) return;
+    ev.stopPropagation(); P.settings.sound = !P.settings.sound; save(); syncSnd(); b.blur();
+  }, true);
+  setTimeout(syncSnd, 0);
   const AU = { ctx: null, last: {}, noise: null };
   function audio() {
     if (!P.settings.sound) return null;
@@ -4471,7 +4490,7 @@ var REND = (function () {
         return;
       }
       if (b.dataset.m === 'restart2') { modalClose = null; closeModal(); startLevel(s.map, s.mode, s.diff); return; }
-      if (b.dataset.m === 'sound') { P.settings.sound = !P.settings.sound; save(); b.textContent = P.settings.sound ? 'Couper le son' : 'Remettre le son'; return; }
+      if (b.dataset.m === 'sound') { P.settings.sound = !P.settings.sound; save(); b.textContent = P.settings.sound ? 'Couper le son' : 'Remettre le son'; syncSnd(); return; }
       if (b.dataset.m === 'codex') { modalClose = null; closeModal(); saveRun(); show('codex'); return; }
       if (b.dataset.m === 'quit') { modalClose = null; closeModal(); saveRun(); G = null; show('home'); }
     };
@@ -5194,62 +5213,70 @@ var REND = (function () {
 })();
 
 </script>
-<!-- Plein écran : bouton en haut à droite, touche F5 sur PC -->
-<button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran (F5)">⛶</button>
+<!-- Boutons communs : plein écran (F11 sur PC) et son -->
 <style>
-#fsBtn{position:fixed;top:10px;right:10px;z-index:9999;
-  font-size:22px;line-height:1;padding:6px 10px;border:none;border-radius:8px;
-  background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
-#fsBtn:hover{background:rgba(0,0,0,.7)}
+html.no-fs .fs-btn{display:none!important}
+html:not(.is-fs) .fs-btn .fs-x,html.is-fs .fs-btn .fs-o{display:none}
+html.snd-off .snd-btn .snd-o,html:not(.snd-off) .snd-btn .snd-x{display:none}
 </style>
 <script>
 (function () {
-  var btn = document.getElementById('fsBtn');
   var root = document.documentElement;
   var req = root.requestFullscreen || root.webkitRequestFullscreen;
-  // Bouton caché si le navigateur ne gère pas le plein écran (iPhone) ou si le jeu est lancé depuis l'écran d'accueil
-  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
-    btn.style.display = 'none';
-  }
+  // Plein écran indisponible (iPhone) ou jeu lancé depuis l'écran d'accueil : bouton caché
+  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) root.classList.add('no-fs');
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function toggle() {
     if (!req) return;
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    } else {
-      var p = req.call(root);
-      if (p && p.catch) p.catch(function () {});
-    }
+    if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { var p = req.call(root); if (p && p.catch) p.catch(function () {}); }
   }
-  // Si un élément du jeu occupe déjà le coin, le bouton se place juste en dessous
-  function place() {
-    if (btn.style.display === 'none') return;
-    btn.style.top = '10px';
-    var r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, low = 0;
-    [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3],
-     [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].forEach(function (pt) {
-      document.elementsFromPoint(pt[0], pt[1]).forEach(function (el) {
-        if (el === btn || el === document.body || el === document.documentElement || el.tagName === 'CANVAS') return;
-        var b = el.getBoundingClientRect(), cs = getComputedStyle(el);
-        if (b.width * b.height > vw * vh * 0.3 || b.height > vh / 4 || cs.visibility === 'hidden' || +cs.opacity === 0) return;
-        if (!el.textContent.trim() && !el.querySelector('svg,img') && el.tagName !== 'svg' && el.tagName !== 'IMG' && cs.backgroundColor === 'rgba(0, 0, 0, 0)') return;
-        if (b.bottom > low) low = b.bottom;
-      });
+  function sync() {
+    var on = isFs();
+    root.classList.toggle('is-fs', on);
+    document.querySelectorAll('.fs-btn').forEach(function (b) {
+      b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      b.title = on ? 'Quitter le plein écran (F11)' : 'Plein écran (F11)';
     });
-    if (low && low < vh / 4) btn.style.top = Math.ceil(low) + 6 + 'px';
   }
-  addEventListener('load', place);
-  addEventListener('resize', place);
-  setInterval(place, 1500);
-  place();
-  btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); btn.blur(); });
-  // Sur PC : F5 bascule le plein écran (Ctrl+R recharge toujours la page)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fs-btn');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation(); toggle(); b.blur();
+  }, true);
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  // Sur PC : F11 passe le jeu en plein écran (et en sort)
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'F5' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggle();
+    if (e.key === 'F11' && req && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault(); e.stopPropagation(); toggle();
     }
   }, true);
+  sync();
+
+  // Bouton son « simple » (jeux qui n'ont pas encore de sons) : réglage mémorisé dans le navigateur
+  var KEY = 'jeux-son';
+  function sndOn() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function sndSync() {
+    var btns = document.querySelectorAll('.snd-btn[data-kit]');
+    if (!btns.length) return;
+    var on = sndOn();
+    root.classList.toggle('snd-off', !on);
+    window.JEU_SON = on;
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+      b.title = on ? 'Son activé' : 'Son coupé';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.snd-btn[data-kit]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    try { localStorage.setItem(KEY, sndOn() ? 'off' : 'on'); } catch (err) {}
+    sndSync(); b.blur();
+  }, true);
+  sndSync();
 })();
 </script>
 </body>
