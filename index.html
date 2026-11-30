@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Serpentin</title>
+<title>TowerD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
@@ -305,7 +305,7 @@ p{margin:0}
     <div class="home-veil"></div>
     <div class="home-card">
       <div>
-        <div class="logo" aria-label="Serpentin">SERPEN<b>TIN</b><svg class="tongue" viewBox="0 0 38 22" aria-hidden="true"><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#14122b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#f05252" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="logo" aria-label="TowerD">Tower<b>D</b><svg class="tongue" viewBox="0 0 38 22" aria-hidden="true"><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#14122b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11H22L36 3M22 11L36 19" fill="none" stroke="#f05252" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <p class="tag">Un tower defense de l’univers SNAQUE où ton serpent est le rempart : son corps trace le labyrinthe, ses anneaux portent les organes. <em>Chaque pomme a son pépin.</em></p>
       </div>
       <div class="profile" id="profile"></div>
@@ -414,7 +414,7 @@ p{margin:0}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
 /* ==========================================================================
-   SERPENTIN · moteur de jeu
+   TowerD · moteur de jeu
    Logique pure et déterministe : aucune dépendance au DOM, tout l'état tient
    dans un objet JSON (sauvegarde, annulation, prévision exacte).
    ========================================================================== */
@@ -2424,7 +2424,7 @@ if (typeof module !== 'undefined') module.exports = SERP;
 </script>
 <script>
 /* ==========================================================================
-   SERPENTIN · rendu canvas
+   TowerD · rendu canvas
    Même langage que SNAQUE / Serpent Turbo : aplats, contours encre,
    serpent menthe aux yeux blancs, SNARNAQUES noirs liserés de rose.
    ========================================================================== */
@@ -3815,7 +3815,7 @@ var REND = (function () {
 </script>
 <script>
 /* ==========================================================================
-   SERPENTIN · interface, boucle de jeu, sauvegarde, sons
+   TowerD · interface, boucle de jeu, sauvegarde, sons
    ========================================================================== */
 (function () {
   'use strict';
@@ -5193,6 +5193,64 @@ var REND = (function () {
   if (H && H.ready) H.ready(d => boot(d || {})); else boot((H && H.data) || {});
 })();
 
+</script>
+<!-- Plein écran : bouton en haut à droite, touche F5 sur PC -->
+<button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran (F5)">⛶</button>
+<style>
+#fsBtn{position:fixed;top:10px;right:10px;z-index:9999;
+  font-size:22px;line-height:1;padding:6px 10px;border:none;border-radius:8px;
+  background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
+#fsBtn:hover{background:rgba(0,0,0,.7)}
+</style>
+<script>
+(function () {
+  var btn = document.getElementById('fsBtn');
+  var root = document.documentElement;
+  var req = root.requestFullscreen || root.webkitRequestFullscreen;
+  // Bouton caché si le navigateur ne gère pas le plein écran (iPhone) ou si le jeu est lancé depuis l'écran d'accueil
+  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
+    btn.style.display = 'none';
+  }
+  function toggle() {
+    if (!req) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      var p = req.call(root);
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+  // Si un élément du jeu occupe déjà le coin, le bouton se place juste en dessous
+  function place() {
+    if (btn.style.display === 'none') return;
+    btn.style.top = '10px';
+    var r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, low = 0;
+    [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3],
+     [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].forEach(function (pt) {
+      document.elementsFromPoint(pt[0], pt[1]).forEach(function (el) {
+        if (el === btn || el === document.body || el === document.documentElement || el.tagName === 'CANVAS') return;
+        var b = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        if (b.width * b.height > vw * vh * 0.3 || b.height > vh / 4 || cs.visibility === 'hidden' || +cs.opacity === 0) return;
+        if (!el.textContent.trim() && !el.querySelector('svg,img') && el.tagName !== 'svg' && el.tagName !== 'IMG' && cs.backgroundColor === 'rgba(0, 0, 0, 0)') return;
+        if (b.bottom > low) low = b.bottom;
+      });
+    });
+    if (low && low < vh / 4) btn.style.top = Math.ceil(low) + 6 + 'px';
+  }
+  addEventListener('load', place);
+  addEventListener('resize', place);
+  setInterval(place, 1500);
+  place();
+  btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); btn.blur(); });
+  // Sur PC : F5 bascule le plein écran (Ctrl+R recharge toujours la page)
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'F5' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
