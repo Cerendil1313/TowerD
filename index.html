@@ -163,8 +163,18 @@ input[type=checkbox] { accent-color: var(--brass); width: 20px; height: 20px; }
 #bossbar .bn { font-family: var(--title); font-size: 15px; color: #ffcfb8; text-shadow: 0 2px 6px #000; }
 #bossbar .bar { height: 10px; border-radius: 6px; background: rgba(10, 6, 16, .85); border: 1px solid #6a2a2a; overflow: hidden; margin-top: 3px; }
 #bossbar .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8e1f2a, #e8593c, #ffb070); transition: width .2s; }
-#preview { position: absolute; right: 10px; top: 60px; width: 230px; padding: 10px 12px; font-size: 13px; }
-#preview h4 { margin: 0 0 6px; font-family: var(--cond); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: var(--violet); }
+#preview { position: absolute; right: 10px; top: 60px; width: 236px; padding: 0; font-size: 13px; }
+#preview .phd { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 8px; cursor: grab; touch-action: none; border-bottom: 1px solid rgba(214, 165, 72, .18); }
+#preview .phd:active { cursor: grabbing; }
+#preview .grip { color: var(--brass-d); font-size: 14px; line-height: 1; }
+#preview #prevTitle { flex: 1; font-family: var(--cond); text-transform: uppercase; letter-spacing: .1em; font-size: 12px; color: var(--violet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#preview .pcount { font-family: var(--cond); font-weight: 700; font-size: 13px; color: #e3ccff; padding: 0 6px; border-radius: 8px; background: rgba(185, 138, 255, .15); }
+#preview .pmin { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #3d3c52; background: #12132a; color: var(--brass-l); cursor: pointer; font-family: var(--cond); font-size: 16px; line-height: 1; flex: none; }
+#preview .pmin:hover { border-color: var(--brass); }
+#preview .pbody { padding: 6px 12px 10px; }
+#preview.min { width: auto; max-width: 236px; }
+#preview.min .pbody { display: none; }
+#preview.min .phd { border-bottom: 0; }
 .prow { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
 .prow canvas { width: 34px; height: 34px; }
 .prow b { font-family: var(--cond); font-size: 16px; min-width: 28px; }
@@ -215,7 +225,8 @@ input[type=checkbox] { accent-color: var(--brass); width: 20px; height: 20px; }
 .maxed { margin-top: 10px; text-align: center; font-family: var(--title); color: #ffe7a6; font-size: 14px; }
 
 #tip { position: absolute; z-index: 30; pointer-events: none; max-width: 260px; padding: 9px 12px; font-size: 13px; line-height: 1.4; }
-#tip b { font-family: var(--title); font-size: 14px; display: block; margin-bottom: 2px; }
+#tip > b:first-child { font-family: var(--title); font-size: 14px; display: block; margin-bottom: 2px; }
+#tip b { color: #fff3d0; }
 #tip .r { color: var(--brass); font-family: var(--cond); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 #toast { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 40; pointer-events: none; display: grid; gap: 6px; justify-items: center; }
 #toast div { padding: 8px 16px; border-radius: 20px; background: rgba(14, 12, 26, .95); border: 1px solid var(--brass-d); font-family: var(--cond); font-size: 16px; letter-spacing: .03em; animation: toast 2.4s forwards; white-space: nowrap; }
@@ -266,7 +277,6 @@ input[type=checkbox] { accent-color: var(--brass); width: 20px; height: 20px; }
   .detail { grid-template-columns: 1fr; }
   .detail canvas { max-width: 260px; margin: 0 auto; }
   .brief-grid { grid-template-columns: 1fr; }
-  #preview { display: none; }
 }
 @media (max-width: 920px) {
   .res .lbl, .call .txt { display: none; }
@@ -308,7 +318,28 @@ input[type=checkbox] { accent-color: var(--brass); width: 20px; height: 20px; }
   .pw { width: 50px; height: 50px; } .pw .cd { width: 50px; height: 50px; }
   #powers { bottom: 22px; }
 }
+/* rotation forcée (téléphone tenu droit, jeu à l'horizontale) */
+.rotbtn { display: none; position: absolute; top: 8px; right: 8px; z-index: 45; }
+html.rot90 #app { inset: auto; top: 0; left: 0; width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+@media (pointer: coarse) { .rotbtn { display: grid; } .topbar { right: 54px; } }
+.call .csk { display: inline-flex; }
+.call .csk svg { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* maîtrise par difficulté */
+.node .mring { position: relative; display: block; }
+.node .pips { position: absolute; inset: 0; pointer-events: none; }
+.node .pip { position: absolute; width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; border-radius: 50%; display: grid; place-items: center; font-family: var(--cond); font-weight: 700; font-size: 10px; line-height: 1; color: #6d6a86; background: #12132a; border: 1.5px solid #3d3c52; box-shadow: 0 1px 3px #000; pointer-events: auto; }
+.node .pip.p0 { left: 2%; top: 22%; }
+.node .pip.p1 { left: 50%; top: -12%; }
+.node .pip.p2 { left: 98%; top: 22%; }
+.node .pip.on { color: #0b0c16; }
+.node .pip.p0.on { background: radial-gradient(circle at 35% 30%, #c9f5d0, #4fbf6a); border-color: #c9f5d0; box-shadow: 0 0 8px rgba(110, 220, 140, .8), 0 1px 3px #000; }
+.node .pip.p1.on { background: radial-gradient(circle at 35% 30%, #fff0b8, #e0a83a); border-color: #fff0b8; box-shadow: 0 0 8px rgba(246, 207, 94, .85), 0 1px 3px #000; }
+.node .pip.p2.on { background: radial-gradient(circle at 35% 30%, #f1dcff, #9a5cf0); border-color: #f1dcff; color: #fff; box-shadow: 0 0 9px rgba(185, 138, 255, .9), 0 1px 3px #000; }
+.node:hover .pip { transform: scale(1.08); }
+.diff .d3 { font-style: normal; color: #f6cf5e; font-size: .85em; letter-spacing: 1px; margin-left: 4px; }
+.mastered { margin: 6px auto 0; display: inline-block; padding: 4px 12px; border-radius: 999px; font-family: var(--cond); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: #f6cf5e; border: 1px solid rgba(246, 207, 94, .45); background: rgba(246, 207, 94, .08); }
 
 </style>
 </head>
@@ -4378,17 +4409,45 @@ var VUI = (function () {
   /* ---------- état ---------- */
   const cv = $('#cv'), R = new REND.Renderer(cv);
   const U = { P, save, SND, R, ICON, $, $$, esc, r1, starsTotal, brevetsTotal, brevetsSpent, unlocked, endlessOpen, G: null, demo: null, previews: [], screen: 'home' };
+  function appSize() { const a = $('#app'); return { width: a.clientWidth, height: a.clientHeight }; }
+  function toLocal(e) {
+    const a = $('#app');
+    if (document.documentElement.classList.contains('rot90')) return [e.clientY, a.clientHeight - e.clientX];
+    const r = a.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top];
+  }
+  function localRect(el) {
+    const a = $('#app'); let x = 0, y = 0, n = el;
+    while (n && n !== a) { x += n.offsetLeft || 0; y += n.offsetTop || 0; n = n.offsetParent; }
+    return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight, right: x + el.offsetWidth, bottom: y + el.offsetHeight };
+  }
+  U.appSize = appSize; U.toLocal = toLocal; U.localRect = localRect;
+  function applyRot() {
+    document.documentElement.classList.toggle('rot90', !!P.settings.rot90);
+    const b = $('#rotBtn'); if (b) b.classList.toggle('on', !!P.settings.rot90);
+  }
   function resize() {
-    const r = $('#app').getBoundingClientRect();
+    applyRot();
+    const r = appSize();
     let hint = $('#rotHint');
     const want = U.G && r.width < r.height && r.width < 700 && !P.noRotHint;
-    if (want && !hint) { hint = document.createElement('div'); hint.id = 'rotHint'; hint.className = 'rotate panel'; hint.innerHTML = 'Tourne ton téléphone : la nuit se joue à l\'horizontale. <button class="btn sm ghost" type="button">OK</button>'; hint.querySelector('button').onclick = () => { P.noRotHint = true; save(); hint.remove(); }; $('#app').appendChild(hint); }
+    if (want && !hint) { hint = document.createElement('div'); hint.id = 'rotHint'; hint.className = 'rotate panel'; hint.innerHTML = 'La nuit se joue à l\'horizontale : touche ⟳ en haut à droite pour tourner l\'écran, même téléphone tenu droit. <button class="btn sm ghost" type="button">OK</button>'; hint.querySelector('button').onclick = () => { P.noRotHint = true; save(); hint.remove(); }; $('#app').appendChild(hint); }
     else if (!want && hint) hint.remove();
     R.resize(r.width, r.height, R.lowDpr ? 1 : Math.min(2, window.devicePixelRatio || 1));
     if (U.G && U.G.sel >= 0) buildCtx(true);
+    if (U.G) placePreview();
   }
   addEventListener('resize', resize);
+  addEventListener('orientationchange', () => setTimeout(resize, 120));
   resize();
+  // bouton de rotation (téléphones)
+  (function () {
+    const b = document.createElement('button'); b.id = 'rotBtn'; b.type = 'button'; b.className = 'ctrl rotbtn';
+    b.setAttribute('aria-label', 'Tourner l\'écran');
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 4v6h-6l2.3-2.3A5.5 5.5 0 0 0 6.5 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 20v-6h6l-2.3 2.3A5.5 5.5 0 0 0 17.5 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.addEventListener('click', () => { P.settings.rot90 = !P.settings.rot90; save(); resize(); setTimeout(resize, 60); });
+    $('#app').appendChild(b);
+    applyRot();
+  })();
 
   function toast(msg) { const d = document.createElement('div'); d.textContent = msg; $('#toast').appendChild(d); setTimeout(() => d.remove(), 2500); }
   function banner(k, title, boss) {
@@ -4566,7 +4625,9 @@ var VUI = (function () {
     $('#rLives').innerHTML = ICON.lamp + '<b id="hLives">20</b><span class="lbl">lumières</span>';
     $('#rScrap').innerHTML = ICON.gear + '<b id="hScrap">0</b><span class="lbl">ferraille</span>';
     $('#bMenu').innerHTML = ICON.menu;
-    U.G.last = Object.assign(U.G.last || {}, { lives: -1, scrap: -1, wave: '', call: '', pause: null, speed: 0, boss: '', prev: '' });
+    U.G.last = Object.assign(U.G.last || {}, { lives: -1, scrap: -1, wave: '', cmode: '', ctxt: '', cbonus: null, carc: '', cdis: null, pause: null, speed: 0, boss: '', prev: '' });
+    $('#bCall').innerHTML = '';
+    buildPreviewShell();
     hud();
   }
   function hud() {
@@ -4577,14 +4638,21 @@ var VUI = (function () {
     if (sc !== last.scrap) { $('#hScrap').textContent = sc; last.scrap = sc; refreshCtxAfford(); }
     const wv = s.mode === 'endless' ? `Vague <b>${s.wave}</b>` : `Vague ${s.wave}<small>/${s.n}</small>`;
     if (wv !== last.wave) { $('#hWave').innerHTML = wv; last.wave = wv; }
-    let call;
-    if (s.status === 'prep') call = `${ICON.skull}<span class="txt">Lancer la nuit</span>`;
-    else if (w.canCall() && s.next != null) {
-      const k = Math.max(0, s.next / 25), b = w.earlyBonus();
-      call = `<svg class="cring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/><circle cx="12" cy="12" r="10" fill="none" stroke="#e3ccff" stroke-width="3" stroke-dasharray="${(k * 62.8).toFixed(1)} 63" transform="rotate(-90 12 12)"/></svg><span class="txt">Vague suivante</span><span class="bonus">+${b}</span>`;
-    } else if (s.status === 'run' && (s.mode === 'endless' || s.wave < s.n)) call = `${ICON.skull}<span class="txt">En approche</span>`;
-    else call = `${ICON.skull}<span class="txt">Dernière vague</span>`;
-    if (call !== last.call) { const b = $('#bCall'); b.innerHTML = call; b.disabled = !w.canCall(); last.call = call; }
+    {
+      const b = $('#bCall');
+      if (!b.querySelector('.arc')) b.innerHTML = `<span class="csk">${ICON.skull}</span><svg class="cring cdown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/><circle class="arc" cx="12" cy="12" r="10" fill="none" stroke="#e3ccff" stroke-width="3" stroke-dasharray="0 63" transform="rotate(-90 12 12)"/></svg><span class="txt"></span><span class="bonus"></span>`;
+      let mode, txt, bonus = '', arc = '0 63';
+      if (s.status === 'prep') { mode = 'sk'; txt = 'Lancer la nuit'; }
+      else if (w.canCall() && s.next != null) { mode = 'ring'; txt = 'Vague suivante'; bonus = '+' + w.earlyBonus(); arc = (Math.max(0, s.next / 25) * 62.8).toFixed(1) + ' 63'; }
+      else if (s.status === 'run' && (s.mode === 'endless' || s.wave < s.n)) { mode = 'sk'; txt = 'En approche'; }
+      else { mode = 'sk'; txt = 'Dernière vague'; }
+      if (last.cmode !== mode) { b.querySelector('.csk').hidden = mode !== 'sk'; b.querySelector('.cdown').style.display = mode === 'ring' ? '' : 'none'; last.cmode = mode; }
+      if (last.ctxt !== txt) { b.querySelector('.txt').textContent = txt; last.ctxt = txt; }
+      if (last.cbonus !== bonus) { b.querySelector('.bonus').textContent = bonus; last.cbonus = bonus; }
+      if (last.carc !== arc) { b.querySelector('.arc').setAttribute('stroke-dasharray', arc); last.carc = arc; }
+      const dis = !w.canCall();
+      if (last.cdis !== dis) { b.disabled = dis; last.cdis = dis; }
+    }
     if (G.paused !== last.pause) { $('#bPause').innerHTML = G.paused ? ICON.play : ICON.pause; $('#bPause').classList.toggle('on', G.paused); last.pause = G.paused; }
     if (G.speed !== last.speed) { $('#bSpeed').textContent = '×' + G.speed; $('#bSpeed').classList.toggle('on', G.speed > 1); last.speed = G.speed; }
     // pouvoirs
@@ -4613,24 +4681,78 @@ var VUI = (function () {
       const el = $('#preview');
       if (!psig) el.hidden = true;
       else {
-        const list = w.wavePreview(nextW);
-        el.innerHTML = `<h4>Vague ${nextW} · ce qui arrive</h4>` + list.map(g => `<div class="prow" data-e="${g.t}"><b>×${g.n}</b><span>${esc(V.ENEMIES[g.t].name)}</span>${!P.seen[g.t] ? '<span class="nw">nouveau</span>' : ''}</div>`).join('');
-        $$('.prow', el).forEach(r => { const cvs = previewCanvas(r.dataset.e, 0, null, { enemy: true, zoom: V.ENEMIES[r.dataset.e].boss ? 0.45 : 1.25, base: 0.9 }); r.prepend(cvs); });
+        const list = w.wavePreview(nextW), body = $('#prevBody');
+        $('#prevTitle').textContent = `Vague ${nextW} · ce qui arrive`;
+        body.innerHTML = list.map(g => `<div class="prow" data-e="${g.t}"><b>×${g.n}</b><span>${esc(V.ENEMIES[g.t].name)}</span>${!P.seen[g.t] ? '<span class="nw">nouveau</span>' : ''}</div>`).join('');
+        $$('.prow', body).forEach(r => { const cvs = previewCanvas(r.dataset.e, 0, null, { enemy: true, zoom: V.ENEMIES[r.dataset.e].boss ? 0.45 : 1.25, base: 0.9 }); r.prepend(cvs); });
+        $('#prevCount').textContent = list.reduce((a, g) => a + g.n, 0);
         el.hidden = false;
+        placePreview();
       }
     }
+    if (U.tipPower && frameN % 10 === 0 && U.tipEl) placeTip(U.tipEl, powerTip(U.tipPower));
     if (G.sel >= 0 && frameN % 15 === 0) liveCtx();
   }
+
+  /* ---------- encart de la vague suivante ---------- */
+  function buildPreviewShell() {
+    const el = $('#preview');
+    if (el.querySelector('#prevHd')) return;
+    el.innerHTML = `<div class="phd" id="prevHd" title="Glisser pour déplacer"><span class="grip" aria-hidden="true">⠿</span><span id="prevTitle"></span><span class="pcount" id="prevCount"></span><button class="pmin" id="prevMin" type="button" aria-label="Réduire ou agrandir l'encart"></button></div><div class="pbody" id="prevBody"></div>`;
+    const st = P.settings;
+    if (st.prevMin == null) st.prevMin = appSize().width < 860;
+    const setMin = v => { st.prevMin = v; el.classList.toggle('min', v); $('#prevMin').textContent = v ? '+' : '–'; $('#prevMin').setAttribute('aria-expanded', String(!v)); save(); placePreview(); };
+    setMin(!!st.prevMin);
+    $('#prevMin').addEventListener('click', e => { e.stopPropagation(); setMin(!st.prevMin); SND.sfx('click'); });
+    const hd = $('#prevHd');
+    let drag = null;
+    hd.addEventListener('pointerdown', e => {
+      if (e.target.closest('#prevMin')) return;
+      const [lx, ly] = toLocal(e), r = localRect(el);
+      drag = { dx: lx - r.left, dy: ly - r.top, moved: false };
+      hd.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    hd.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const [lx, ly] = toLocal(e);
+      st.prevPos = { x: lx - drag.dx, y: ly - drag.dy }; drag.moved = true;
+      placePreview();
+    });
+    const end = () => { if (drag) { if (!drag.moved) setMin(!st.prevMin); else save(); } drag = null; };
+    hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', () => { drag = null; save(); });
+  }
+  function placePreview() {
+    const el = $('#preview'); if (!el || el.hidden) return;
+    const app = appSize(), w = el.offsetWidth, h = el.offsetHeight, p = P.settings.prevPos;
+    let x = p ? p.x : app.width - w - 10, y = p ? p.y : 60;
+    x = Math.max(4, Math.min(app.width - w - 4, x)); y = Math.max(4, Math.min(app.height - h - 4, y));
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto';
+  }
+  U.placePreview = placePreview;
 
   /* ---------- pouvoirs ---------- */
   function buildPowers() {
     const s = U.G.w.s;
     $('#powers').innerHTML = s.powers.map(k => `<button class="pw" id="pw-${k}" type="button" aria-label="${esc(V.POWERS[k].name)}" data-p="${k}">${ICON[k]}<svg class="cd" viewBox="0 0 64 64"><circle class="f" cx="32" cy="32" r="16" fill="none" stroke="rgba(6,6,14,.78)" stroke-width="32" stroke-dasharray="0 101"/></svg><span class="key">${V.POWERS[k].key}</span><span class="lab">${esc(V.POWERS[k].short)}</span></button>`).join('');
     $$('.pw').forEach(b => {
-      b.addEventListener('click', () => armPower(b.dataset.p));
-      b.addEventListener('pointerenter', e => showTip(e, `<b>${esc(V.POWERS[b.dataset.p].name)}</b><span class="r">Touche ${V.POWERS[b.dataset.p].key} · recharge ${Math.round(U.G.w.powerCd(b.dataset.p))} s</span><br>${esc(V.POWERS[b.dataset.p].desc)}`));
-      b.addEventListener('pointerleave', hideTip);
+      const k = b.dataset.p;
+      let lp = 0;
+      b.addEventListener('click', e => { if (b._lp) { b._lp = false; setTimeout(hideTip, 2200); return; } armPower(k); });
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { placeTip(b, powerTip(k)); U.tipPower = k; } });
+      b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); clearTimeout(lp); });
+      b.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { clearTimeout(lp); lp = setTimeout(() => { b._lp = true; placeTip(b, powerTip(k)); U.tipPower = k; if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) { /* sans vibreur */ } }, 420); } });
+      b.addEventListener('pointerup', () => clearTimeout(lp));
+      b.addEventListener('pointercancel', () => clearTimeout(lp));
+      b.addEventListener('contextmenu', e => e.preventDefault());
     });
+  }
+  function powerTip(k) {
+    const w = U.G.w, s = w.s, D = V.POWERS[k], cd = w.powerCd(k), rem = s.cds[k], wv = Math.max(1, s.wave);
+    let det = '';
+    if (k === 'barrage') { const dmg = Math.round((60 + 12 * wv) * (w.P('pow1') ? 1.3 : 1)); det = `<b>5 obus</b> tombent en 1 seconde autour du point visé.<br>Dégâts : <b>${dmg}</b> par obus (zone de 58), balistiques.<br>Touche le sol seulement, pas les volants.<br>Les dégâts augmentent à chaque vague.`; }
+    else if (k === 'barricade') { const hp = Math.round((300 + 60 * wv) * (w.P('pow2') ? 2 : 1)); det = `Barre la rue au point choisi pendant <b>12 s</b> au plus.<br>Solidité : <b>${hp}</b> points. Les ennemis au sol s'y arrêtent et la frappent pour passer.<br>Les volants passent au-dessus.`; }
+    else det = `La machine choisie tire <b>2 fois plus vite</b> pendant <b>8 s</b>.<br>Idéal sur une machine évoluée au moment d'un monstre ou d'une grosse vague.`;
+    return `<b>${esc(D.name)}</b><span class="r">Touche ${D.key} · recharge ${Math.round(cd)} s · ${s.status !== 'run' ? 'pendant les vagues' : rem > 0 ? 'prêt dans ' + Math.ceil(rem) + ' s' : 'prêt'}</span><br>${det}`;
   }
   function armPower(k) {
     const G = U.G; if (!G) return;
@@ -4644,17 +4766,22 @@ var VUI = (function () {
   U.armPower = armPower;
 
   /* ---------- infobulles ---------- */
-  function showTip(e, html) {
-    if (e.pointerType === 'touch') return;
+  function showTip(e, html, force) {
+    if (e && e.pointerType === 'touch' && !force) return;
+    const el = e && e.currentTarget ? e.currentTarget : e;
+    placeTip(el, html);
+  }
+  function placeTip(el, html) {
     const t = $('#tip'); t.innerHTML = html; t.hidden = false;
-    const r = e.currentTarget.getBoundingClientRect(), app = $('#app').getBoundingClientRect();
+    const r = localRect(el), app = appSize();
     const tw = t.offsetWidth, th = t.offsetHeight;
-    let x = r.left + r.width / 2 - tw / 2 - app.left, y = r.top - th - 10 - app.top;
-    if (y < 6) y = r.bottom + 10 - app.top;
+    let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 10;
+    if (y < 6) y = r.bottom + 10;
     x = Math.max(6, Math.min(app.width - tw - 6, x));
     t.style.left = x + 'px'; t.style.top = y + 'px';
+    U.tipEl = el;
   }
-  function hideTip() { $('#tip').hidden = true; }
+  function hideTip() { $('#tip').hidden = true; U.tipEl = null; U.tipPower = null; }
   U.showTip = showTip; U.hideTip = hideTip;
 
   /* ---------- menu d'un socle ---------- */
@@ -4697,7 +4824,7 @@ var VUI = (function () {
     const w = G.w, s = w.s, L = w.L, i = G.sel, sc = L.socles[i], tw = s.towers[i];
     const el = $('#ctx'); el.hidden = false; el.innerHTML = '';
     const [px, py] = R.toScreen(sc[0], sc[1] - 20);
-    const app = $('#app').getBoundingClientRect(), narrow = app.width < 640;
+    const app = appSize(), narrow = app.width < 640;
     if (!tw) {
       const types = s.towersAllowed;
       const ring = document.createElement('div'); ring.className = 'ring';
@@ -4838,7 +4965,7 @@ var VUI = (function () {
   function badgeAt(x, y) { return R.badges.find(b => Math.hypot(b.x - x, b.y - y) <= b.r + 6) || null; }
   cv.addEventListener('pointermove', e => {
     const G = U.G; if (!G) return;
-    const [x, y] = R.toWorld(e.offsetX, e.offsetY);
+    const [x, y] = R.toWorld(...toLocal(e));
     G.mouse = [x, y];
     G.hover = pick(x, y);
     G.hoverBadge = badgeAt(x, y);
@@ -4848,7 +4975,7 @@ var VUI = (function () {
   cv.addEventListener('pointerdown', e => {
     SND.init();
     const G = U.G; if (!G || U.modalOpen) return;
-    const [x, y] = R.toWorld(e.offsetX, e.offsetY);
+    const [x, y] = R.toWorld(...toLocal(e));
     G.mouse = [x, y];
     const w = G.w;
     if (G.power) {
@@ -4952,6 +5079,12 @@ var VUI = (function () {
     $('#homeEndless').textContent = U.endlessOpen() ? '' : 'verrouillée';
   }
 
+
+  /* ---------- maîtrise par difficulté (3 étoiles) ---------- */
+  const SDK = [['flaneur', 'F'], ['veilleur', 'V'], ['insomniaque', 'I']];
+  const sdOf = id => ((P.sd || {})[id]) || {};
+  const masterPips = id => { const o = sdOf(id); return `<span class="pips">${SDK.map(([k, l], j) => `<span class="pip p${j}${(o[k] || 0) >= 3 ? ' on' : ''}" title="${esc(V.DIFFS[k].name)} : ${(o[k] || 0) >= 3 ? '3 étoiles obtenues' : 'pas encore 3 étoiles'}">${l}</span>`).join('')}</span>`; };
+  const masterTxt = id => { const o = sdOf(id), m = SDK.filter(([k]) => (o[k] || 0) >= 3).map(([k]) => V.DIFFS[k].name); return m.length ? `, 3 étoiles en ${m.join(', ')}` : ''; };
   /* ---------- carte de campagne ---------- */
   const NODES = { quais: [42, 66], faubourg: [69, 56], butte: [79, 24], halles: [53, 35], gare: [27, 22], expo: [16, 55] };
   function campaign() {
@@ -4963,15 +5096,15 @@ var VUI = (function () {
       const [px, py] = NODES[L.id], st = P.stars[L.id] || 0, open = U.unlocked(i);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'node' + (open ? '' : ' locked');
       b.style.left = px + '%'; b.style.top = py + '%';
-      b.setAttribute('aria-label', `Nuit ${i + 1} : ${L.name}${open ? `, ${st} étoile(s)` : ', verrouillée'}`);
-      b.innerHTML = `<span class="disc">${open ? ['I', 'II', 'III', 'IV', 'V', 'VI'][i] : '🔒︎'}</span><span class="nm">${esc(L.name)}</span><span class="st">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span>${P.defis[L.id] ? '<span class="df">défi relevé</span>' : ''}`;
+      b.setAttribute('aria-label', `Nuit ${i + 1} : ${L.name}${open ? `, ${st} étoile(s)${masterTxt(L.id)}` : ', verrouillée'}`);
+      b.innerHTML = `<span class="mring"><span class="disc">${open ? ['I', 'II', 'III', 'IV', 'V', 'VI'][i] : '🔒︎'}</span>${open ? masterPips(L.id) : ''}</span><span class="nm">${esc(L.name)}</span><span class="st">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span>${P.defis[L.id] ? '<span class="df">défi relevé</span>' : ''}`;
       if (!open) b.querySelector('.disc').textContent = '·';
       b.addEventListener('click', () => { SND.sfx('click'); if (!open) { U.toast('Gagne la nuit précédente pour ouvrir celle-ci.'); return; } brief(i); });
       map.appendChild(b);
     });
     drawCampMap();
     const row = $('#campRow');
-    row.innerHTML = `<button class="btn" type="button" id="campEndless">Nuit sans fin${U.endlessOpen() ? '' : ' · verrouillée'}</button><button class="btn ghost" type="button" id="campAtelier">Atelier des brevets</button><span class="muted" style="font-size:14px">Une étoile par victoire, deux à 10 lumières, trois à 18. Chaque étoile et chaque défi donne un brevet.</span>`;
+    row.innerHTML = `<button class="btn" type="button" id="campEndless">Nuit sans fin${U.endlessOpen() ? '' : ' · verrouillée'}</button><button class="btn ghost" type="button" id="campAtelier">Atelier des brevets</button><span class="muted" style="font-size:14px">Une étoile par victoire, deux à 10 lumières, trois à 18. Les trois pastilles autour d'une nuit (F, V, I) s'allument quand tu y as fait 3 étoiles en Flâneur, Veilleur ou Insomniaque. Chaque étoile et chaque défi donne un brevet.</span>`;
     $('#campEndless').onclick = endlessPick;
     $('#campAtelier').onclick = () => show('atelier');
   }
@@ -5023,7 +5156,7 @@ var VUI = (function () {
       <div class="brief-grid"><div><h4>Tes machines</h4><div class="chips" id="bTow"></div></div><div><h4>La Brume attendue</h4><div class="chips" id="bEn"></div></div></div>
       ${endless ? `<div class="defi">Record dans ce quartier : ${P.best[L.id] ? 'vague ' + P.best[L.id] : 'aucun'}</div>` : `<div class="defi"><b>Défi :</b> ${esc(L.defi.text)} ${P.defis[L.id] ? '✓ relevé' : ''}</div>`}
       <h4 class="kicker" style="margin-top:12px">Difficulté</h4>
-      <div class="diffs">${Object.entries(V.DIFFS).map(([k, d]) => `<button type="button" class="diff${k === diff ? ' on' : ''}" data-d="${k}"><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></button>`).join('')}</div>
+      <div class="diffs">${Object.entries(V.DIFFS).map(([k, d]) => `<button type="button" class="diff${k === diff ? ' on' : ''}" data-d="${k}"><b>${esc(d.name)}${!endless && (sdOf(L.id)[k] || 0) >= 3 ? ' <em class="d3">★★★</em>' : ''}</b><span>${esc(d.desc)}</span></button>`).join('')}</div>
       <div class="actions"><button class="btn ghost" type="button" data-a="no">Retour</button><button class="btn gold" type="button" data-a="go">Commencer la nuit</button></div>`);
     const bt = c.querySelector('#bTow');
     for (const t of towers) { const d = document.createElement('div'); d.className = 'chip'; d.appendChild(U.previewCanvas(t, 1, null, { zoom: 1.2, base: 0.84 })); d.insertAdjacentHTML('beforeend', `<span>${esc(V.TOWERS[t].name)}</span>`); bt.appendChild(d); }
@@ -5048,11 +5181,13 @@ var VUI = (function () {
     const G = U.G; if (!G) return;
     const w = G.w, s = w.s, L = w.L, won = s.status === 'won', endless = s.mode === 'endless';
     const before = U.brevetsTotal();
-    let stars = 0, defi = false, record = false;
+    let stars = 0, defi = false, record = false, newMaster = false;
     if (endless) { if (!P.best[L.id] || s.wave > P.best[L.id]) { record = !!P.best[L.id] || s.wave > 1; P.best[L.id] = Math.max(P.best[L.id] || 0, s.wave); } }
     else if (won) {
       stars = V.starsOf(s); defi = w.defiDone();
       P.stars[L.id] = Math.max(P.stars[L.id] || 0, stars);
+      const sd = P.sd || (P.sd = {}), so = sd[L.id] || (sd[L.id] = {});
+      newMaster = stars >= 3 && (so[s.diff] || 0) < 3; so[s.diff] = Math.max(so[s.diff] || 0, stars);
       if (defi) P.defis[L.id] = true;
     }
     save();
@@ -5062,7 +5197,7 @@ var VUI = (function () {
     const title = endless ? `Tenu jusqu'à la vague ${s.wave}` : won ? 'L\'aube se lève' : 'La nuit l\'emporte';
     const sub = endless ? (record ? 'Nouveau record pour ce quartier !' : `Record : vague ${P.best[L.id]}`) : won ? `La Lanterne ${L.of} brille encore. ${['', 'La ville a souffert.', 'Belle veille.', 'Une veille parfaite.'][stars]}` : `Les lumières ${L.of} se sont éteintes à la vague ${s.wave}.`;
     const c = modal(`<div class="kicker">${esc(L.name)} · ${esc(V.DIFFS[s.diff].name)}</div><h2 class="${won || endless ? 'gild' : ''}">${esc(title)}</h2><p>${esc(sub)}</p>
-      ${!endless && won ? `<div class="endstars">${[0, 1, 2].map(k => ICON.star.replace('<svg', `<svg data-k="${k}"`)).join('')}</div>` : ''}
+      ${newMaster ? `<div class="mastered">Maîtrise ${esc(V.DIFFS[s.diff].name)} : 3 étoiles dans cette difficulté</div>` : ''}${!endless && won ? `<div class="endstars">${[0, 1, 2].map(k => ICON.star.replace('<svg', `<svg data-k="${k}"`)).join('')}</div>` : ''}
       <div class="endstats"><div><b>${s.stats.kills}</b><small>Brume détruite</small></div><div><b>${s.lives}/${s.livesMax}</b><small>Lumières</small></div><div><b>${s.stats.spent}</b><small>Ferraille investie</small></div><div><b>${mins}:${String(secs).padStart(2, '0')}</b><small>Durée</small></div></div>
       ${!endless ? `<div class="defi"><b>Défi :</b> ${esc(L.defi.text)} ${won ? (defi ? '✓ relevé' : '✗ manqué') : ''}</div>` : ''}
       ${gained > 0 ? `<p style="color:#f6cf5e">+${gained} brevet${gained > 1 ? 's' : ''} pour l'Atelier.</p>` : ''}
@@ -5177,7 +5312,7 @@ var VUI = (function () {
     $('#sVol').onchange = () => SND.sfx('coin');
     $('#sAmb').onchange = e => { s.ambient = e.target.checked; SND.init(); SND.ambient(s.ambient); save(); };
     $('#sQ').onchange = e => { s.quality = e.target.checked ? 1 : 0; R.quality = s.quality ? 1 : 0.4; save(); };
-    $('#sReset').onclick = () => confirmBox('Effacer toute la progression ?', 'Étoiles, défis, brevets, Arsenal et Bestiaire repartiront de zéro.', 'Effacer', () => { const keep = P.settings; for (const k of Object.keys(P)) delete P[k]; Object.assign(P, { v: 1, stars: {}, defis: {}, best: {}, patents: {}, found: {}, seen: {}, settings: keep, tuto: {}, plays: 0 }); save(); U.toast('Progression effacée.'); });
+    $('#sReset').onclick = () => confirmBox('Effacer toute la progression ?', 'Étoiles, défis, brevets, Arsenal et Bestiaire repartiront de zéro.', 'Effacer', () => { const keep = P.settings; for (const k of Object.keys(P)) delete P[k]; Object.assign(P, { sd: {}, v: 1, stars: {}, defis: {}, best: {}, patents: {}, found: {}, seen: {}, settings: keep, tuto: {}, plays: 0 }); save(); U.toast('Progression effacée.'); });
   }
   R.quality = P.settings.quality ? 1 : 0.4;
 
