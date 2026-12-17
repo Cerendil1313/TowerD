@@ -341,6 +341,26 @@ html.rot90 #app { inset: auto; top: 0; left: 0; width: 100vh; width: 100dvh; hei
 .diff .d3 { font-style: normal; color: #f6cf5e; font-size: .85em; letter-spacing: 1px; margin-left: 4px; }
 .mastered { margin: 6px auto 0; display: inline-block; padding: 4px 12px; border-radius: 999px; font-family: var(--cond); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: #f6cf5e; border: 1px solid rgba(246, 207, 94, .45); background: rgba(246, 207, 94, .08); }
 
+/* vague auto */
+.ctrl.autob { width: auto; padding: 0 12px 0 9px; border-radius: 20px; display: flex; gap: 7px; font-size: 14px; letter-spacing: .04em; color: var(--brass-l); }
+.ctrl.autob .box { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--brass); display: grid; place-items: center; flex: none; }
+.ctrl.autob.on { background: var(--panel); color: #f6cf5e; border-color: var(--brass); }
+.ctrl.autob.on .box { background: linear-gradient(180deg, #f6d888, #b9862c); border-color: #f6d888; }
+.ctrl.autob.on .box::after { content: ''; width: 4px; height: 8px; border: solid #23170a; border-width: 0 2px 2px 0; transform: translate(0, -1px) rotate(45deg); }
+@media (max-width: 720px), (max-height: 520px) { .ctrl.autob { padding: 0 9px 0 7px; font-size: 12px; gap: 5px; } }
+/* éditeur de touches */
+.keyedw { margin: 14px 0; }
+.kh { font-size: 18px; margin: 0 0 4px; }
+.keyed { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; max-width: 620px; }
+.keyed span { font-size: 14px; color: #ddd6c6; }
+.kbtn { min-width: 64px; padding: 4px 10px; border-radius: 6px; cursor: pointer; background: #12132a; border: 1px solid var(--brass-d); color: var(--brass-l); font-family: var(--cond); font-weight: 700; font-size: 14px; box-shadow: 0 2px 0 #05060b; }
+.kbtn:hover { border-color: var(--brass); }
+.kbtn.wait { color: #23170a; background: linear-gradient(180deg, #f6d888, #b9862c); animation: kpulse 1s infinite; }
+@keyframes kpulse { 50% { filter: brightness(1.25); } }
+#modal .card.wide { width: min(1080px, 100%); }
+#arsGold.on { color: #23170a; background: linear-gradient(180deg, #f6d888, #b9862c); border-color: #f6d888; }
+.mastered.goldw { display: block; color: #23170a; background: linear-gradient(180deg, #f6d888, #c99436); border-color: #f6d888; text-transform: none; letter-spacing: 0; font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -352,6 +372,7 @@ html.rot90 #app { inset: auto; top: 0; left: 0; width: 100vh; width: 100dvh; hei
       <div class="res" id="rLives" title="Lumières : la Brume en éteint une à chaque passage"></div>
       <div class="res" id="rScrap" title="Ferraille : pour construire et faire évoluer"></div>
       <div class="wavebox"><span class="wv" id="hWave"></span><button class="call" id="bCall" type="button"></button></div>
+      <button class="ctrl autob" id="bAuto" type="button" role="checkbox" aria-checked="false" aria-label="Vague auto"><i class="box"></i><span>Auto</span></button>
       <button class="ctrl" id="bSpeed" type="button" aria-label="Vitesse">×1</button>
       <button class="ctrl" id="bPause" type="button" aria-label="Pause"></button>
       <button class="ctrl" id="bMenu" type="button" aria-label="Menu"></button>
@@ -388,7 +409,7 @@ html.rot90 #app { inset: auto; top: 0; left: 0; width: 100vh; width: 100dvh; hei
   </div></section>
 
   <section id="arsenal" class="screen shade" hidden><div class="wrap">
-    <div class="topnav"><button class="btn sm ghost" data-go="home" type="button">← Retour</button><h2>L'Arsenal</h2><span class="pill" id="arsCount"></span></div>
+    <div class="topnav"><button class="btn sm ghost" data-go="home" type="button">← Retour</button><h2>L'Arsenal</h2><span class="pill" id="arsCount"></span><button class="btn sm ghost" id="arsGold" type="button"></button></div>
     <p class="muted" style="margin-top:-6px">Trente-cinq formes de machines. Chaque forme apparaît ici la première fois que tu la construis.</p>
     <div id="arsList"></div>
   </div></section>
@@ -1584,7 +1605,7 @@ var VEIL = (function () {
 
   function starsOf(s) {
     if (s.status !== 'won') return 0;
-    return s.lives >= 18 ? 3 : s.lives >= 10 ? 2 : 1;
+    return s.lives >= 20 ? 3 : s.lives >= 10 ? 2 : 1;
   }
 
   return {
@@ -3291,6 +3312,49 @@ var ART = (function () {
   A.enemyDraw = DRAW;
 })(ART);
 
+/* ==========================================================================
+   Machines dorées : récompense des nuits gagnées dans les trois difficultés.
+   Enveloppe A.drawTower : la machine est dessinée à part, teintée d'or,
+   puis posée à sa place (même transparence, même échelle).
+   ========================================================================== */
+(function (A) {
+  'use strict';
+  const base = A.drawTower;
+  let cvA = null, cvB = null;
+  A.gold = false;
+  function grow(cv, w, h) { if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); } }
+  A.drawTower = function (c, x, y, type, lvl, spec, p, o) {
+    if (!A.gold || A._goldBusy || typeof document === 'undefined') return base.apply(this, arguments);
+    const m = c.getTransform ? c.getTransform() : null;
+    const s = m ? Math.hypot(m.a, m.b) || 1 : 1;
+    const f = ((o && o.scale) || 1) * Math.max(1, (o && o.sx) || 1, (o && o.sy) || 1);
+    const L = 115 * f, T = 310 * f, B = 70 * f;
+    const q = Math.min(2, Math.max(0.5, s));
+    const cw = Math.ceil(2 * L * q), ch = Math.ceil((T + B) * q);
+    if (cw * ch > 3.5e6) return base.apply(this, arguments);
+    if (!cvA) { cvA = document.createElement('canvas'); cvB = document.createElement('canvas'); }
+    grow(cvA, cw, ch); grow(cvB, cw, ch);
+    const a = cvA.getContext('2d'), b = cvB.getContext('2d');
+    a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, cw, ch);
+    a.setTransform(q, 0, 0, q, (L - x) * q, (T - y) * q);
+    A._goldBusy = true;
+    try { base.call(this, a, x, y, type, lvl, spec, p, o); } finally { A._goldBusy = false; }
+    a.setTransform(1, 0, 0, 1, 0, 0);
+    // masque : la forme exacte de la machine
+    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, cw, ch);
+    b.drawImage(cvA, 0, 0, cw, ch, 0, 0, cw, ch);
+    // teinte or (garde les ombres et les reliefs), puis éclat
+    const g = a.createLinearGradient(0, 0, cw * 0.35, ch);
+    g.addColorStop(0, '#fff1b0'); g.addColorStop(0.45, '#e9b843'); g.addColorStop(1, '#a8741c');
+    a.globalCompositeOperation = 'color'; a.fillStyle = g; a.fillRect(0, 0, cw, ch);
+    a.globalCompositeOperation = 'screen'; a.fillStyle = 'rgba(120, 78, 12, 0.42)'; a.fillRect(0, 0, cw, ch);
+    a.globalCompositeOperation = 'overlay'; a.fillStyle = g; a.globalAlpha = 0.35; a.fillRect(0, 0, cw, ch); a.globalAlpha = 1;
+    a.globalCompositeOperation = 'destination-in'; a.drawImage(cvB, 0, 0, cw, ch, 0, 0, cw, ch);
+    a.globalCompositeOperation = 'source-over';
+    c.drawImage(cvA, 0, 0, cw, ch, x - L, y - T, 2 * L, T + B);
+  };
+})(ART);
+
 </script>
 <script>
 /* ==========================================================================
@@ -4321,6 +4385,29 @@ var VUI = (function () {
     return defaults();
   }
   const P = load();
+
+  /* ---------- raccourcis clavier, modifiables dans les Réglages ---------- */
+  const KEYDEF = [
+    ['pause', ' ', 'Pause'], ['call', 'f', 'Appeler la vague suivante'], ['auto', 'r', 'Vague auto : cocher ou décocher'], ['speed', 't', 'Vitesse ×1, ×2, ×3, ×5'],
+    ...Object.keys(V.POWERS).map(p => ['pw:' + p, V.POWERS[p].key.toLowerCase(), 'Pouvoir : ' + V.POWERS[p].name]),
+    ...Array.from({ length: 5 }, (_, i) => ['b' + (i + 1), String(i + 1), 'Construire la machine n° ' + (i + 1) + ' (plaque choisie)']),
+    ['up', 'u', 'Faire évoluer la machine choisie'], ['specA', 'a', 'Choisir la voie A'], ['specB', 'b', 'Choisir la voie B'], ['sell', 'v', 'Démonter la machine choisie'],
+  ];
+  const keyOf = a => { const m = P.settings.keys || {}; if (m[a] != null) return m[a]; const d = KEYDEF.find(x => x[0] === a); return d ? d[1] : ''; };
+  const actionOf = k => { if (!k) return null; for (const d of KEYDEF) if (keyOf(d[0]) === k) return d[0]; return null; };
+  const KN = { ' ': 'Espace', arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', enter: 'Entrée', tab: 'Tab', backspace: 'Retour arr.', delete: 'Suppr', insert: 'Inser', home: 'Début', end: 'Fin', pageup: 'Page ↑', pagedown: 'Page ↓' };
+  const keyName = k => !k ? '—' : KN[k] || (k.length === 1 ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1));
+  function setKey(a, k) { const m = P.settings.keys || (P.settings.keys = {}); const other = actionOf(k); if (other && other !== a) m[other] = keyOf(a); m[a] = k; save(); }
+  function resetKeys() { P.settings.keys = {}; save(); }
+  const NOKEY = ['escape', 'shift', 'control', 'alt', 'altgraph', 'meta', 'capslock', 'dead', 'unidentified', 'os', 'contextmenu', 'numlock', 'scrolllock'];
+
+  /* ---------- machines dorées : chaque nuit gagnée en Flâneur, Veilleur et Insomniaque ---------- */
+  const GOLD_D = ['flaneur', 'veilleur', 'insomniaque'];
+  const goldMax = () => V.LEVELS.length * GOLD_D.length;
+  const goldProgress = () => { let n = 0; for (const L of V.LEVELS) for (const g of GOLD_D) if ((((P.sd || {})[L.id] || {})[g] || 0) > 0) n++; return n; };
+  const goldUnlocked = () => goldProgress() >= goldMax();
+  function applyGold() { A.gold = goldUnlocked() && P.settings.gold !== false; }
+  applyGold();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* tant pis */ } }
   const starsTotal = () => Object.values(P.stars).reduce((a, b) => a + b, 0);
   const brevetsTotal = () => starsTotal() + Object.values(P.defis).filter(Boolean).length;
@@ -4541,7 +4628,8 @@ var VUI = (function () {
         let gdt = 0;
         if (!G.paused && !U.modalOpen) {
           gdt = dt * G.speed;
-          if (s.status === 'run') { acc += gdt; let n = 0; while (acc >= V.DT && n < 12) { w.step(V.DT); acc -= V.DT; n++; } if (n === 12) acc = 0; }
+          if (s.status === 'run') { acc += gdt; let n = 0; while (acc >= V.DT && n < 24) { w.step(V.DT); acc -= V.DT; n++; } if (n === 24) acc = 0; }
+          if (P.settings.auto && s.status === 'run' && !G.ended && w.canCall()) w.callWave();
         }
         sounds(w);
         R.frame(w, gdt, uiState());
@@ -4733,7 +4821,7 @@ var VUI = (function () {
   /* ---------- pouvoirs ---------- */
   function buildPowers() {
     const s = U.G.w.s;
-    $('#powers').innerHTML = s.powers.map(k => `<button class="pw" id="pw-${k}" type="button" aria-label="${esc(V.POWERS[k].name)}" data-p="${k}">${ICON[k]}<svg class="cd" viewBox="0 0 64 64"><circle class="f" cx="32" cy="32" r="16" fill="none" stroke="rgba(6,6,14,.78)" stroke-width="32" stroke-dasharray="0 101"/></svg><span class="key">${V.POWERS[k].key}</span><span class="lab">${esc(V.POWERS[k].short)}</span></button>`).join('');
+    $('#powers').innerHTML = s.powers.map(k => `<button class="pw" id="pw-${k}" type="button" aria-label="${esc(V.POWERS[k].name)}" data-p="${k}">${ICON[k]}<svg class="cd" viewBox="0 0 64 64"><circle class="f" cx="32" cy="32" r="16" fill="none" stroke="rgba(6,6,14,.78)" stroke-width="32" stroke-dasharray="0 101"/></svg><span class="key">${esc(keyName(keyOf('pw:' + k)))}</span><span class="lab">${esc(V.POWERS[k].short)}</span></button>`).join('');
     $$('.pw').forEach(b => {
       const k = b.dataset.p;
       let lp = 0;
@@ -4752,7 +4840,7 @@ var VUI = (function () {
     if (k === 'barrage') { const dmg = Math.round((60 + 12 * wv) * (w.P('pow1') ? 1.3 : 1)); det = `<b>5 obus</b> tombent en 1 seconde autour du point visé.<br>Dégâts : <b>${dmg}</b> par obus (zone de 58), balistiques.<br>Touche le sol seulement, pas les volants.<br>Les dégâts augmentent à chaque vague.`; }
     else if (k === 'barricade') { const hp = Math.round((300 + 60 * wv) * (w.P('pow2') ? 2 : 1)); det = `Barre la rue au point choisi pendant <b>12 s</b> au plus.<br>Solidité : <b>${hp}</b> points. Les ennemis au sol s'y arrêtent et la frappent pour passer.<br>Les volants passent au-dessus.`; }
     else det = `La machine choisie tire <b>2 fois plus vite</b> pendant <b>8 s</b>.<br>Idéal sur une machine évoluée au moment d'un monstre ou d'une grosse vague.`;
-    return `<b>${esc(D.name)}</b><span class="r">Touche ${D.key} · recharge ${Math.round(cd)} s · ${s.status !== 'run' ? 'pendant les vagues' : rem > 0 ? 'prêt dans ' + Math.ceil(rem) + ' s' : 'prêt'}</span><br>${det}`;
+    return `<b>${esc(D.name)}</b><span class="r">Touche ${esc(keyName(keyOf('pw:' + k)))} · recharge ${Math.round(cd)} s · ${s.status !== 'run' ? 'pendant les vagues' : rem > 0 ? 'prêt dans ' + Math.ceil(rem) + ' s' : 'prêt'}</span><br>${det}`;
   }
   function armPower(k) {
     const G = U.G; if (!G) return;
@@ -4946,7 +5034,7 @@ var VUI = (function () {
     if (!built.length) msg = 'Clique sur une <b>plaque de laiton</b> pour bâtir une machine. La <b>Mitrailleuse</b> tire vite, le <b>Mortier</b> écrase les groupes.';
     else if (s.status === 'prep') msg = 'Quand tu es prêt, appuie sur <b>Lancer la nuit</b> (ou le crâne violet à l\'entrée). La Brume suit la rue jusqu\'à la Lanterne.';
     else if (!built.some(t => t.lvl >= 2)) msg = 'Clique sur une machine pour la <b>faire évoluer</b> : chaque niveau change sa forme, sa puissance et son allure.';
-    else if (!built.some(t => t.lvl >= 4)) msg = 'Au niveau 3, une machine choisit sa <b>voie</b> : deux spécialisations, deux chefs-d\'œuvre différents. Le <b>Barrage d\'obus</b> (touche Q) sauve les situations désespérées.';
+    else if (!built.some(t => t.lvl >= 4)) msg = 'Au niveau 3, une machine choisit sa <b>voie</b> : deux spécialisations, deux chefs-d\'œuvre différents. Le <b>Barrage d\'obus</b> (touche ' + keyName(keyOf('pw:barrage')) + ') sauve les situations désespérées.';
     else { P.tuto.done = true; save(); return; }
     const d = document.createElement('div'); d.className = 'tutor panel';
     d.innerHTML = msg + '<button class="x" type="button" aria-label="Masquer les conseils">✕</button>';
@@ -4999,27 +5087,43 @@ var VUI = (function () {
   }
   $('#bCall').addEventListener('click', callWave);
   $('#bPause').addEventListener('click', () => { const G = U.G; if (G) G.paused = !G.paused; });
-  $('#bSpeed').addEventListener('click', () => { const G = U.G; if (G) G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; });
+  const SPEEDS = [1, 2, 3, 5];
+  function cycleSpeed() { const G = U.G; if (G) G.speed = SPEEDS[(SPEEDS.indexOf(G.speed) + 1) % SPEEDS.length]; }
+  function updAuto() {
+    const b = $('#bAuto'); if (!b) return;
+    const on = !!P.settings.auto;
+    b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.title = `Vague auto (touche ${keyName(keyOf('auto'))}) : ${on ? 'cochée, la vague suivante part dès que possible' : 'décochée, tu appelles les vagues toi-même'}`;
+  }
+  function toggleAuto(fromKey) { P.settings.auto = !P.settings.auto; save(); updAuto(); SND.sfx('click'); if (fromKey) toast(P.settings.auto ? 'Vague auto cochée : la vague suivante partira dès que possible.' : 'Vague auto décochée.'); }
+  $('#bAuto').addEventListener('click', () => toggleAuto(false));
+  updAuto();
+  $('#bSpeed').addEventListener('click', cycleSpeed);
   $('#bMenu').addEventListener('click', () => U.pauseMenu());
   addEventListener('keydown', e => {
     const G = U.G;
     if (e.key === 'Escape') { if (U.modalOpen && U.closeModal) { U.closeModal(); return; } if (G) { if (G.power) G.power = null; else if (G.sel >= 0) closeCtx(); else U.pauseMenu(); } return; }
-    if (!G || U.modalOpen || e.target.tagName === 'INPUT') return;
+    if (!G || U.modalOpen || U.capturing || e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (k === ' ') { e.preventDefault(); G.paused = !G.paused; }
-    else if (k === 'f' || k === 'n') callWave();
-    else if (k === 't') G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1;
-    else if (k === 'q' || k === 'w' || k === 'e') { const p = Object.keys(V.POWERS).find(p => V.POWERS[p].key.toLowerCase() === k); if (p && G.w.s.powers.includes(p)) armPower(p); }
+    let a = actionOf(k);
+    // clavier AZERTY : la rangée des chiffres sans Maj donne & é " ' … ; on accepte aussi la touche physique
+    if (!a && /^Digit\d$/.test(e.code || '')) a = actionOf(e.code.slice(5));
+    if (!a) return;
+    if (a === 'pause') { e.preventDefault(); G.paused = !G.paused; }
+    else if (a === 'call') callWave();
+    else if (a === 'auto') toggleAuto(true);
+    else if (a === 'speed') cycleSpeed();
+    else if (a.startsWith('pw:')) { const p = a.slice(3); if (G.w.s.powers.includes(p)) armPower(p); }
     else if (G.sel >= 0) {
       const tw = G.w.s.towers[G.sel];
-      if (!tw && /^[1-5]$/.test(k)) { const t = G.w.s.towersAllowed[+k - 1]; if (t) doBuild(t); }
-      else if (tw && k === 'u') { if (tw.lvl === 3) toast('Choisis une voie : A ou B.'); else doUpgrade(tw.spec); }
-      else if (tw && tw.lvl === 3 && (k === 'a' || k === 'b')) doUpgrade(k.toUpperCase());
-      else if (tw && k === 'v') doSell();
+      if (!tw && /^b\d$/.test(a)) { const t = G.w.s.towersAllowed[+a.slice(1) - 1]; if (t) doBuild(t); }
+      else if (tw && a === 'up') { if (tw.lvl === 3) toast('Choisis une voie : ' + keyName(keyOf('specA')) + ' ou ' + keyName(keyOf('specB')) + '.'); else doUpgrade(tw.spec); }
+      else if (tw && tw.lvl === 3 && (a === 'specA' || a === 'specB')) doUpgrade(a.slice(4));
+      else if (tw && a === 'sell') doSell();
     }
   });
 
-  Object.assign(U, { hud, hudFull, drawPreview, makeDemo, uiState, onWave, statLine, extraLine, TYPE_NAMES });
+  Object.assign(U, { KEYDEF, keyOf, keyName, setKey, resetKeys, actionOf, NOKEY, updAuto, goldMax, goldProgress, goldUnlocked, applyGold, hud, hudFull, drawPreview, makeDemo, uiState, onWave, statLine, extraLine, TYPE_NAMES });
   return U;
 })();
 
@@ -5036,7 +5140,7 @@ var VUI = (function () {
   function modal(html, o) {
     o = o || {};
     const m = $('#modal'), card = $('#modalCard');
-    card.innerHTML = html; m.hidden = false; U.modalOpen = true;
+    card.innerHTML = html; card.classList.toggle('wide', !!o.wide); m.hidden = false; U.modalOpen = true;
     U.closeModal = () => { m.hidden = true; card.innerHTML = ''; U.modalOpen = false; U.closeModal = null; if (o.onClose) o.onClose(); };
     m.onclick = e => { if (e.target === m && o.dismiss !== false && U.closeModal) U.closeModal(); };
     const f = card.querySelector('[autofocus]') || card.querySelector('.btn.gold') || card.querySelector('.btn'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
@@ -5104,7 +5208,7 @@ var VUI = (function () {
     });
     drawCampMap();
     const row = $('#campRow');
-    row.innerHTML = `<button class="btn" type="button" id="campEndless">Nuit sans fin${U.endlessOpen() ? '' : ' · verrouillée'}</button><button class="btn ghost" type="button" id="campAtelier">Atelier des brevets</button><span class="muted" style="font-size:14px">Une étoile par victoire, deux à 10 lumières, trois à 18. Les trois pastilles autour d'une nuit (F, V, I) s'allument quand tu y as fait 3 étoiles en Flâneur, Veilleur ou Insomniaque. Chaque étoile et chaque défi donne un brevet.</span>`;
+    row.innerHTML = `<button class="btn" type="button" id="campEndless">Nuit sans fin${U.endlessOpen() ? '' : ' · verrouillée'}</button><button class="btn ghost" type="button" id="campAtelier">Atelier des brevets</button><span class="muted" style="font-size:14px">Une étoile par victoire, deux à partir de 10 lumières, trois seulement avec les 20 lumières. Les trois pastilles autour d'une nuit (F, V, I) s'allument quand tu y as fait 3 étoiles en Flâneur, Veilleur ou Insomniaque. Chaque étoile et chaque défi donne un brevet.</span>`;
     $('#campEndless').onclick = endlessPick;
     $('#campAtelier').onclick = () => show('atelier');
   }
@@ -5181,13 +5285,15 @@ var VUI = (function () {
     const G = U.G; if (!G) return;
     const w = G.w, s = w.s, L = w.L, won = s.status === 'won', endless = s.mode === 'endless';
     const before = U.brevetsTotal();
-    let stars = 0, defi = false, record = false, newMaster = false;
+    let stars = 0, defi = false, record = false, newMaster = false, newGold = false;
     if (endless) { if (!P.best[L.id] || s.wave > P.best[L.id]) { record = !!P.best[L.id] || s.wave > 1; P.best[L.id] = Math.max(P.best[L.id] || 0, s.wave); } }
     else if (won) {
       stars = V.starsOf(s); defi = w.defiDone();
       P.stars[L.id] = Math.max(P.stars[L.id] || 0, stars);
+      const goldWas = U.goldUnlocked();
       const sd = P.sd || (P.sd = {}), so = sd[L.id] || (sd[L.id] = {});
       newMaster = stars >= 3 && (so[s.diff] || 0) < 3; so[s.diff] = Math.max(so[s.diff] || 0, stars);
+      if (!goldWas && U.goldUnlocked()) { newGold = true; U.applyGold(); }
       if (defi) P.defis[L.id] = true;
     }
     save();
@@ -5197,7 +5303,7 @@ var VUI = (function () {
     const title = endless ? `Tenu jusqu'à la vague ${s.wave}` : won ? 'L\'aube se lève' : 'La nuit l\'emporte';
     const sub = endless ? (record ? 'Nouveau record pour ce quartier !' : `Record : vague ${P.best[L.id]}`) : won ? `La Lanterne ${L.of} brille encore. ${['', 'La ville a souffert.', 'Belle veille.', 'Une veille parfaite.'][stars]}` : `Les lumières ${L.of} se sont éteintes à la vague ${s.wave}.`;
     const c = modal(`<div class="kicker">${esc(L.name)} · ${esc(V.DIFFS[s.diff].name)}</div><h2 class="${won || endless ? 'gild' : ''}">${esc(title)}</h2><p>${esc(sub)}</p>
-      ${newMaster ? `<div class="mastered">Maîtrise ${esc(V.DIFFS[s.diff].name)} : 3 étoiles dans cette difficulté</div>` : ''}${!endless && won ? `<div class="endstars">${[0, 1, 2].map(k => ICON.star.replace('<svg', `<svg data-k="${k}"`)).join('')}</div>` : ''}
+      ${newGold ? `<div class="mastered goldw">Toutes les nuits gagnées dans les trois difficultés : tes machines sont désormais en or (réglable dans l'Arsenal).</div>` : ''}${newMaster ? `<div class="mastered">Maîtrise ${esc(V.DIFFS[s.diff].name)} : 3 étoiles dans cette difficulté</div>` : ''}${!endless && won ? `<div class="endstars">${[0, 1, 2].map(k => ICON.star.replace('<svg', `<svg data-k="${k}"`)).join('')}</div>` : ''}
       <div class="endstats"><div><b>${s.stats.kills}</b><small>Brume détruite</small></div><div><b>${s.lives}/${s.livesMax}</b><small>Lumières</small></div><div><b>${s.stats.spent}</b><small>Ferraille investie</small></div><div><b>${mins}:${String(secs).padStart(2, '0')}</b><small>Durée</small></div></div>
       ${!endless ? `<div class="defi"><b>Défi :</b> ${esc(L.defi.text)} ${won ? (defi ? '✓ relevé' : '✗ manqué') : ''}</div>` : ''}
       ${gained > 0 ? `<p style="color:#f6cf5e">+${gained} brevet${gained > 1 ? 's' : ''} pour l'Atelier.</p>` : ''}
@@ -5209,16 +5315,59 @@ var VUI = (function () {
     const nx = c.querySelector('[data-a=next]'); if (nx) nx.onclick = () => { U.closeModal(); show('campaign'); brief(next); };
   };
 
+
+  /* ---------- touches : liste et éditeur ---------- */
+  const kb = a => esc(U.keyName(U.keyOf(a)));
+  function keysHtml(withEsc) {
+    const pw = Object.keys(V.POWERS).map(p => kb('pw:' + p)).join(' ');
+    const bs = Array.from({ length: 5 }, (_, i) => kb('b' + (i + 1))).join(' ');
+    return `<kbd>${kb('pause')}</kbd><span>pause</span><kbd>${kb('call')}</kbd><span>appeler la vague suivante (bonus de ferraille)</span><kbd>${kb('auto')}</kbd><span>vague auto : cocher ou décocher</span><kbd>${kb('speed')}</kbd><span>vitesse ×1, ×2, ×3, ×5</span><kbd>${pw}</kbd><span>pouvoirs</span><kbd>${bs}</kbd><span>construire sur la plaque choisie</span><kbd>${kb('up')} · ${kb('specA')} · ${kb('specB')} · ${kb('sell')}</kbd><span>évoluer · voie A · voie B · démonter</span>${withEsc ? '<kbd>Échap</kbd><span>fermer, annuler, menu</span>' : ''}`;
+  }
+  function keyEditor(el) {
+    el.innerHTML = `<h3 class="kh">Touches du clavier</h3><p class="muted" style="margin:0 0 10px">Clique sur une touche, puis appuie sur la nouvelle. Si elle sert déjà, les deux actions échangent leurs touches. Échap annule ; Échap lui-même ne se change pas.</p>
+      <div class="keyed">${U.KEYDEF.map(d => `<span>${esc(d[2])}</span><button type="button" class="kbtn" data-k="${d[0]}">${kb(d[0])}</button>`).join('')}</div>
+      <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn sm ghost" type="button" data-a="kreset">Remettre les touches par défaut</button></div>`;
+    $$('.kbtn', el).forEach(b => b.onclick = () => {
+      if (U.capturing) return;
+      SND.sfx('click');
+      b.textContent = 'Appuie sur une touche…'; b.classList.add('wait'); U.capturing = true;
+      const h = e => {
+        const k = e.key.toLowerCase();
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (k !== 'escape' && U.NOKEY.includes(k)) return;
+        removeEventListener('keydown', h, true);
+        setTimeout(() => { U.capturing = false; }, 0);
+        if (k !== 'escape') { U.setKey(b.dataset.k, k); U.updAuto(); }
+        keyEditor(el);
+      };
+      addEventListener('keydown', h, true);
+    });
+    el.querySelector('[data-a=kreset]').onclick = () => { U.resetKeys(); U.updAuto(); SND.sfx('click'); keyEditor(el); U.toast('Touches par défaut rétablies.'); };
+  }
+
   /* ---------- pause ---------- */
-  U.pauseMenu = function () {
+  U.pauseMenu = function (keepWas) {
     const G = U.G; if (!G || U.modalOpen) return;
-    const was = G.paused; G.paused = true;
+    const was = keepWas !== undefined ? keepWas : G.paused; G.paused = true;
     const c = modal(`<div class="kicker">${esc(G.w.L.name)} · vague ${G.w.s.wave}</div><h2>Pause</h2>
-      <div class="keys"><kbd>Clic</kbd><span>sur une plaque : construire · sur une machine : évoluer, démonter, choisir la cible</span><kbd>Espace</kbd><span>pause</span><kbd>F</kbd><span>appeler la vague suivante (bonus de ferraille)</span><kbd>T</kbd><span>vitesse ×1, ×2, ×3</span><kbd>Q W E</kbd><span>pouvoirs</span><kbd>1 à 5</kbd><span>construire sur la plaque choisie</span><kbd>U · A · B · V</kbd><span>évoluer · voie A · voie B · démonter</span></div>
+      <div class="keys"><kbd>Clic</kbd><span>sur une plaque : construire · sur une machine : évoluer, démonter, choisir la cible</span>${keysHtml(false)}</div>
       <label style="display:flex;align-items:center;gap:12px;margin-top:14px">Volume <input type="range" min="0" max="100" value="${Math.round(P.settings.vol * 100)}" id="pVol"></label>
+      <div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn sm ghost" type="button" data-a="best">Bestiaire</button><button class="btn sm ghost" type="button" data-a="keys">Modifier les touches</button></div>
       <div class="actions" style="margin-top:16px"><button class="btn ghost" type="button" data-a="quit">Quitter</button><button class="btn" type="button" data-a="restart">Recommencer</button><button class="btn gold" type="button" data-a="resume">Reprendre</button></div>`, { onClose: () => { if (U.G) U.G.paused = was; } });
     c.querySelector('#pVol').oninput = e => { P.settings.vol = e.target.value / 100; SND.vol(P.settings.vol); save(); };
     c.querySelector('[data-a=resume]').onclick = () => U.closeModal();
+    c.querySelector('[data-a=best]').onclick = () => {
+      SND.sfx('click');
+      const b = modal(`<div class="kicker">${esc(G.w.L.name)} · en pause</div><h2>Le Bestiaire de la Brume</h2><div class="grid" id="bestM" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-top:10px"></div><div class="actions" style="margin-top:14px"><button class="btn gold" type="button" data-a="back">Retour</button></div>`, { wide: true, onClose: () => U.pauseMenu(was) });
+      bestiary(b.querySelector('#bestM'));
+      b.querySelector('[data-a=back]').onclick = () => U.closeModal();
+    };
+    c.querySelector('[data-a=keys]').onclick = () => {
+      SND.sfx('click');
+      const b = modal(`<div class="kicker">${esc(G.w.L.name)} · en pause</div><h2>Touches</h2><div id="keyM"></div><div class="actions" style="margin-top:14px"><button class="btn gold" type="button" data-a="back">Retour</button></div>`, { wide: true, onClose: () => U.pauseMenu(was) });
+      keyEditor(b.querySelector('#keyM'));
+      b.querySelector('[data-a=back]').onclick = () => U.closeModal();
+    };
     c.querySelector('[data-a=restart]').onclick = () => { U.closeModal(); U.startNight(G.lv, G.diff, G.mode); };
     c.querySelector('[data-a=quit]').onclick = () => { U.closeModal(); show('campaign'); };
   };
@@ -5226,6 +5375,11 @@ var VUI = (function () {
   /* ---------- Arsenal ---------- */
   function arsenal() {
     const list = $('#arsList');
+    const gb = $('#arsGold'), gu = U.goldUnlocked();
+    gb.classList.toggle('on', gu && A.gold);
+    gb.textContent = gu ? (A.gold ? '★ Machines dorées : activées' : 'Machines dorées : désactivées') : `Machines dorées · ${U.goldProgress()} / ${U.goldMax()} victoires`;
+    gb.title = gu ? 'Toutes les nuits sont gagnées en Flâneur, Veilleur et Insomniaque. Clique pour activer ou désactiver l\'or.' : 'Gagne chaque nuit de la campagne en Flâneur, en Veilleur et en Insomniaque : toutes tes machines deviendront dorées.';
+    gb.onclick = () => { SND.sfx('click'); if (!gu) { U.toast(gb.title); return; } P.settings.gold = !A.gold; U.applyGold(); save(); arsenal(); };
     list.innerHTML = '';
     let found = 0;
     for (const t of V.TOWER_ORDER) {
@@ -5261,8 +5415,8 @@ var VUI = (function () {
   }
 
   /* ---------- Bestiaire ---------- */
-  function bestiary() {
-    const list = $('#bestList'); list.innerHTML = '';
+  function bestiary(el) {
+    const list = el || $('#bestList'); list.innerHTML = '';
     for (const t of V.ENEMY_ORDER) {
       const D = V.ENEMIES[t], seen = !!P.seen[t];
       const d = document.createElement('div'); d.className = 'ecard';
@@ -5306,8 +5460,10 @@ var VUI = (function () {
     el.innerHTML = `<label>Volume des effets <input type="range" min="0" max="100" value="${Math.round(s.vol * 100)}" id="sVol"></label>
       <label>Ambiance nocturne (bourdon lointain) <input type="checkbox" id="sAmb" ${s.ambient ? 'checked' : ''}></label>
       <label>Brume animée et effets riches <input type="checkbox" id="sQ" ${s.quality ? 'checked' : ''}></label>
-      <div class="keys"><kbd>Espace</kbd><span>pause</span><kbd>F</kbd><span>appeler la vague suivante</span><kbd>T</kbd><span>vitesse</span><kbd>Q W E</kbd><span>pouvoirs</span><kbd>1 à 5</kbd><span>construire</span><kbd>U · A · B · V</kbd><span>évoluer · voie A · voie B · démonter</span><kbd>Échap</kbd><span>fermer, annuler, menu</span></div>
+      
+      <div id="keyEd" class="keyedw"></div>
       <div class="actions" style="justify-content:flex-start"><button class="btn ghost" type="button" id="sReset">Effacer la progression</button></div>`;
+    keyEditor($('#keyEd'));
     $('#sVol').oninput = e => { s.vol = e.target.value / 100; SND.init(); SND.vol(s.vol); save(); };
     $('#sVol').onchange = () => SND.sfx('coin');
     $('#sAmb').onchange = e => { s.ambient = e.target.checked; SND.init(); SND.ambient(s.ambient); save(); };
